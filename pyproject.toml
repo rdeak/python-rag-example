@@ -1,0 +1,36 @@
+[project]
+name = "python-rag-example"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.14"
+dependencies = [
+    "llama-index-core>=0.14.10",
+    "llama-index-embeddings-ollama>=0.8.5",
+    "llama-index-llms-ollama>=0.9.1",
+    "llama-index-readers-file>=0.5.6",
+    "ollama>=0.6.1",
+    "pgvector>=0.4.2",
+    "psycopg[binary,pool]>=3.3.2",
+    "pydantic-settings>=2.12.0",
+    "pypdf>=6.5.0",
+]
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.409",
+]
+
+[tool.pyright]
+pythonVersion = "3.14"
+venvPath = "."
+venv = ".venv"
+include = ["src"]
+typeCheckingMode = "standard"
+reportReturnType = "error"
+reportArgumentType = "error"
+reportAttributeAccessIssue = "error"
+reportOperatorIssue = "error"
+reportIndexIssue = "error"
+reportMissingModuleSource = "warning"
+reportUnknownVariableType = "warning"
+reportUnknownMemberType = "warning"

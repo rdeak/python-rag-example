@@ -1,0 +1,6 @@
+from typing import Protocol
+
+
+class ConfigPort(Protocol):
+    def get_database_url(self) -> str: ...
+    def is_production(self) -> bool: ...

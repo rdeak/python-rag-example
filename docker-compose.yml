@@ -1,0 +1,57 @@
+configs:
+  db_init_script:
+    content: |
+      CREATE EXTENSION vector;
+      
+      CREATE TABLE IF NOT EXISTS embeddings (
+        id              TEXT PRIMARY KEY,
+        embedding       vector(768),
+        context_source  TEXT NOT NULL check (context_source in ('content', 'metadata', 'both')),
+        content         TEXT NOT NULL,
+        metadata        JSONB NOT NULL DEFAULT '{}'
+      );
+      
+      CREATE INDEX ON embeddings USING ivfflat (embedding vector_cosine_ops) WITH (lists = 100);
+      --CREATE INDEX ON embeddings USING hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_construction = 64);
+
+services:
+  pgvector:
+    image: pgvector/pgvector:pg18
+    container_name: pgvector
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=rag_user
+      - POSTGRES_PASSWORD=rag_password
+      - POSTGRES_DB=rag_db
+    volumes:
+      - pg_vector_data:/var/adapters/postgresql/18/docker
+    configs:
+      - source: db_init_script
+        target: /docker-entrypoint-initdb.d/init.sql
+        mode: 0755
+
+  ollama:
+    image: ollama/ollama:0.21.0
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_storage:/root/.ollama
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    ports:
+      - "8888:8080"
+    environment:
+      - 'OLLAMA_BASE_URL=http://ollama:11434'
+    volumes:
+      - open-webui:/app/data
+    depends_on:
+      - ollama
+
+volumes:
+  pg_vector_data:
+  ollama_storage:
+  open-webui:
